@@ -1,0 +1,65 @@
+﻿@model OrderService
+
+<script>
+    setTimeout(() => location.reload(), 1000);
+</script>
+
+<h2>Order System</h2>
+
+<a href="/Home/NewNormal">New Normal Order</a>
+<a href="/Home/NewVIP">New VIP Order</a>
+<br />
+<br />
+
+<a href="/Home/AddBot">+ Bot</a>
+<a href="/Home/RemoveBot">- Bot</a>
+
+<h3>Pending Orders</h3>
+
+<ul>
+    @foreach (var o in Model.PendingOrders)
+    {
+        <li>
+            #@o.OrderNumber - @o.Type - @o.Status
+
+            @if (o.Status == "PROCESSING" && o.StartTime != null)
+            {
+                var seconds = (int)(DateTime.Now - o.StartTime.Value).TotalSeconds;
+                <span> | Running: @seconds s</span>
+            }
+        </li>
+    }
+</ul>
+
+<h3>Completed Orders</h3>
+
+<ul>
+    @foreach (var o in Model.CompletedOrders)
+    {
+        <li>#@o.OrderNumber - @o.Type</li>
+    }
+</ul>
+
+<h3>Bots</h3>
+
+<ul>
+    @foreach (var b in Model.Bots)
+    {
+        <li>
+            Bot @b.BotId -
+
+            @if (b.CurrentOrder == null)
+            {
+                <span>IDLE</span>
+            }
+            else
+            {
+                var seconds = (int)(DateTime.Now - b.CurrentOrder.StartTime.Value).TotalSeconds;
+                <span>
+                    Processing Order #@b.CurrentOrder.OrderNumber @b.CurrentOrder.Type
+                    (@seconds s)
+                </span>
+            }
+        </li>
+    }
+</ul>
